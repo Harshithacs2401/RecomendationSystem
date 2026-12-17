@@ -31,7 +31,6 @@ sequenceDiagram
 | Component | Responsibility | Leakage boundary |
 | --- | --- | --- |
 | `data.preprocessing` | Parse, validate, deduplicate, and time-split source data | Splits are written before training |
-| `features.aggregates` | Produce train-derived statistics | Caller passes training data explicitly |
 | `models.*` | Fit models behind a consistent prediction/recommendation interface | Workflow passes only `train.csv` to `fit` |
 | `evaluation.metrics` | Calculate rating and ranking metrics | Models are not fitted here |
 | `evaluation.reporting` | Build and save comparison tables | Holdout labels are used only for metrics |

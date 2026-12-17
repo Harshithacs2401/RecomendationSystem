@@ -202,7 +202,7 @@ Training is run outside the container, from the CLI.
 | Scale | Item-KNN builds dense user × movie and movie × movie matrices | Memory grows with users × movies and with movies²; not viable at Netflix Prize scale | Sparse matrices or approximate nearest-neighbour search |
 | Serving latency | NeuMF scores candidate movies one at a time in Python | About 76 ms per top-10 list on 1,040 movies | Score all candidates in one batched forward pass |
 | Speed | MF trains with a pure-Python SGD loop | About 6 s for 50,000 ratings; slow at scale | Vectorise, or use an ALS library |
-| Dead code | `data/preprocessing2.py`, `features/aggregates.py` and `models/bias.py` are not used by the pipeline | Confusing to new contributors | Delete, or wire into the registry and tests |
+| Dead code | `models/bias.py` is not used by the pipeline | Confusing to new contributors | Delete, or wire into the registry and tests |
 | API page | The built-in page at `/` uses `demo-user-01` as its example ID | Misleading with real data | Take the example from the loaded bundle |
 | Artifacts | The bundle is a pickle on local disk with no version metadata | No model registry, lineage or safe loading | Add a manifest (data hash, config, commit) and an artifact store |
 | Operations | No authentication, rate limiting, metrics or tracing | Not ready for public traffic | Add them before any exposed deployment |
