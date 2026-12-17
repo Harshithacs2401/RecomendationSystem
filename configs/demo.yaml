@@ -2,7 +2,7 @@
 # The generated data is synthetic and must not be used for performance claims.
 data:
   source_format: canonical_csv
-  raw_path: data/raw/netflix_titles.csv
+  raw_path: data/raw/demo_interactions.csv
   processed_dir: data/processed/demo
   validation_fraction: 0.10
   test_fraction: 0.10
