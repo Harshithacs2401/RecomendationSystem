@@ -1,0 +1,4 @@
+split,ratings,users,movies
+train,50014,508,1040
+validation,6252,67,915
+test,6252,79,1010
