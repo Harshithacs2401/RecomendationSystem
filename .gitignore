@@ -12,3 +12,6 @@ data/processed/*
 !data/processed/README.md
 models/*
 !models/README.md
+
+# Reelhouse demo data is built locally from MovieLens (not redistributable)
+web/reelhouse/data.json
