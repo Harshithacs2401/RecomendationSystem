@@ -5,14 +5,31 @@ import pandas as pd
 
 REQUIRED_COLUMNS = ("user_id", "item_id", "rating", "timestamp")
 
+# Source spellings accepted by the canonical CSV loader:
+# MovieLens (userId, movieId) and MovieLens 1M style (UserID, MovieID, Rating, Timestamp).
+COLUMN_ALIASES = {
+    "userId": "user_id",
+    "UserID": "user_id",
+    "movieId": "item_id",
+    "MovieID": "item_id",
+    "Rating": "rating",
+    "Timestamp": "timestamp",
+}
+
 logger = logging.getLogger(__name__)
+
+def _parse_timestamps(values: pd.Series) -> pd.Series:
+    """Parse ISO dates, or numeric Unix epoch seconds as MovieLens stores them."""
+    if pd.api.types.is_numeric_dtype(values):
+        return pd.to_datetime(values, unit="s", utc=True, errors="coerce")
+    return pd.to_datetime(values, utc=True, errors="coerce")
 
 def _validate(frame: pd.DataFrame, rating_min: float, rating_max: float) -> pd.DataFrame:
     missing = set(REQUIRED_COLUMNS).difference(frame.columns)
     if missing:
         raise ValueError(f"Missing required columns: {sorted(missing)}")
     frame = frame.loc[:, REQUIRED_COLUMNS].copy()
-    frame["timestamp"] = pd.to_datetime(frame["timestamp"], utc=True, errors="coerce")
+    frame["timestamp"] = _parse_timestamps(frame["timestamp"])
     frame["rating"] = pd.to_numeric(frame["rating"], errors="coerce")
     valid = frame.notna().all(axis=1) & frame.rating.between(rating_min, rating_max)
     rejected = int((~valid).sum())
@@ -23,26 +40,13 @@ def _validate(frame: pd.DataFrame, rating_min: float, rating_max: float) -> pd.D
         raise ValueError("No valid interactions remain after validation")
     return cleaned
 
-# def load_canonical_csv(path: str | Path, rating_min: float, rating_max: float) -> pd.DataFrame:
-#     return _validate(pd.read_csv(path), rating_min, rating_max)
-
 def load_canonical_csv(path: str | Path, rating_min: float, rating_max: float) -> pd.DataFrame:
+    """Load a ratings CSV, accepting canonical or MovieLens column names."""
     frame = pd.read_csv(path)
-
-    # Normalize MovieLens column names to the project's canonical schema.
-    # frame = frame.rename(
-    #     columns={
-    #         "userId": "user_id",
-    #         "movieId": "item_id",
-    #     }
-    # )
-
-    frame = frame.rename(columns={
-        "UserID": "user_id",
-        "MovieID": "item_id",
-        "Rating": "rating"
-    })
-
+    # Rename an alias only when the canonical column is absent, so a file that
+    # already uses canonical names is never overwritten by a second column.
+    aliases = {source: target for source, target in COLUMN_ALIASES.items() if source in frame.columns and target not in frame.columns}
+    frame = frame.rename(columns=aliases)
     return _validate(frame, rating_min, rating_max)
 
 def load_netflix_prize(directory: str | Path, filenames: tuple[str, ...], rating_min: float, rating_max: float) -> pd.DataFrame:

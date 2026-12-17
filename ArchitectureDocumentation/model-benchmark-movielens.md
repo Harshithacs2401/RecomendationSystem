@@ -109,7 +109,7 @@ The seed changes RMSE by at most 0.004, much less than the gaps between models.
 
 The run takes about 2 minutes on a laptop CPU once the data is in place.
 
-1. Download [ml-latest-small](https://grouplens.org/datasets/movielens/) and convert it with [benchmarking/convert_movielens.py](benchmarking/convert_movielens.py). The project's CSV loader does not map the MovieLens column names (`userId`, `movieId`) yet.
+1. Download [ml-latest-small](https://grouplens.org/datasets/movielens/) and filter it with [benchmarking/convert_movielens.py](benchmarking/convert_movielens.py), which keeps movies with 25+ ratings. The project's CSV loader reads MovieLens files directly, so this step is only needed to reproduce the filtered dataset used here.
 2. Run `preprocess`, `train` and `evaluate` with [model-parameters/movielens.yaml](model-parameters/movielens.yaml), the exact config used here.
 3. Run [benchmarking/bench.py](benchmarking/bench.py) for the timing and seed measurements.
 

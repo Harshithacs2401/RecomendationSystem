@@ -61,7 +61,7 @@ python -m movie_recommender similar-movies --config <file> --item-id <id> [--k N
 
 - **Input formats** (`data.source_format`):
   - `netflix_prize`: the `combined_data_*.txt` files, where `MovieID:` lines start a block of `user,rating,date` rows.
-  - `canonical_csv`: a CSV with `user_id, item_id, rating, timestamp`. Columns named `UserID`, `MovieID` and `Rating` are renamed on load.
+  - `canonical_csv`: a CSV with `user_id, item_id, rating, timestamp`. MovieLens files load as they are: `userId`/`UserID`, `movieId`/`MovieID`, `Rating` and `Timestamp` are renamed, and numeric timestamps are read as Unix epoch seconds. ISO date strings also work.
 - **Validation:** drops rows with a missing value, an unparseable timestamp or a rating outside `[rating_min, rating_max]`, and logs the count. Exact repeats of (user, item, timestamp) are removed, keeping the last.
 - **Split:** all interactions are sorted by timestamp and cut once. The oldest `1 − validation_fraction − test_fraction` go to train, then validation, then test. The default is 80/10/10.
 - **Output:** `train.csv`, `validation.csv` and `test.csv` in `data.processed_dir`.
@@ -198,7 +198,6 @@ Training is run outside the container, from the CLI.
 
 | Area | Issue | Effect | Suggested fix |
 | --- | --- | --- | --- |
-| Ingestion | The CSV loader renames `UserID` and `MovieID`, but not MovieLens' `userId` and `movieId` | MovieLens files must be converted before use | Map both spellings in `load_canonical_csv` |
 | Splitting | One global time cut | Most held-out users are cold-start users; only 15–17 users get ranking metrics on MovieLens | Add a per-user "leave latest out" split |
 | Scale | Item-KNN builds dense user × movie and movie × movie matrices | Memory grows with users × movies and with movies²; not viable at Netflix Prize scale | Sparse matrices or approximate nearest-neighbour search |
 | Serving latency | NeuMF scores candidate movies one at a time in Python | About 76 ms per top-10 list on 1,040 movies | Score all candidates in one batched forward pass |
